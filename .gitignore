@@ -1,0 +1,9 @@
+# Ignore typical Python artifacts
+__pycache__/
+.env
+.env.local
+.vscode/
+data/
+venv/
+chroma_db/
+.streamlit/

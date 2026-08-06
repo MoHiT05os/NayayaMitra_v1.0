@@ -1,0 +1,13 @@
+langchain
+langchain-core
+langchain-community
+langchain-openai
+langchain-google-genai
+langchain-chroma
+chromadb
+streamlit
+python-dotenv
+pypdf
+tiktoken
+openai
+fastembed
