@@ -134,16 +134,6 @@ if prompt:
             
             # Display answer natively for perfect markdown rendering
             st.markdown(answer)
-            
-            # Display sources nicely formatted
-            if sources:
-                st.divider()
-                st.markdown("**📚 Sources:**")
-                for i, doc in enumerate(sources, 1):
-                    meta = doc.metadata or {}
-                    content = doc.page_content if doc.page_content else ""
-                    snippet = content[:250] + "..." if len(content) > 250 else content
-                    st.info(f"**{i}. {meta.get('source', 'Legal Document')}** (Page {meta.get('page', 'N/A')})  \n\n*{snippet}*")
         
         st.session_state.messages.append({"role": "agent", "content": answer})
 
