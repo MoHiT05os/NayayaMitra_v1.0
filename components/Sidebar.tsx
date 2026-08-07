@@ -57,7 +57,7 @@ export default function Sidebar({ isOpen, conversations, activeId, onSelect, onN
           animate={{ width: 300, opacity: 1 }}
           exit={{ width: 0, opacity: 0 }}
           transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className="h-full bg-surface border-r border-border/50 flex flex-col overflow-hidden flex-shrink-0"
+          className="absolute md:relative z-40 h-[100dvh] md:h-full bg-surface border-r border-border/50 flex flex-col overflow-hidden flex-shrink-0"
         >
           {/* New Chat Button */}
           <div className="p-3">

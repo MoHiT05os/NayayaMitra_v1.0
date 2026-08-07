@@ -15,7 +15,7 @@ export default function Header({ sidebarOpen, onToggleSidebar, onNewChat }: Head
     <motion.header
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="flex items-center justify-between px-4 py-3 glass border-b border-border/50 z-20"
+      className="flex-shrink-0 flex items-center justify-between px-2 sm:px-4 py-3 glass border-b border-border/50 z-30"
     >
       <div className="flex items-center gap-3">
         <button
