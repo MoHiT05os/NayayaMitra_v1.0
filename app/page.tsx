@@ -243,6 +243,7 @@ export default function Home() {
         onNew={handleNewChat}
         onDelete={handleDelete}
         onRename={handleRename}
+        onClose={() => setSidebarOpen(false)}
       />
 
       {/* Main Content */}

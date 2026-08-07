@@ -13,9 +13,10 @@ interface SidebarProps {
   onNew: () => void;
   onDelete: (id: string) => void;
   onRename: (id: string, title: string) => void;
+  onClose: () => void;
 }
 
-export default function Sidebar({ isOpen, conversations, activeId, onSelect, onNew, onDelete, onRename }: SidebarProps) {
+export default function Sidebar({ isOpen, conversations, activeId, onSelect, onNew, onDelete, onRename, onClose }: SidebarProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
 
@@ -52,13 +53,29 @@ export default function Sidebar({ isOpen, conversations, activeId, onSelect, onN
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.aside
-          initial={{ width: 0, opacity: 0 }}
-          animate={{ width: 300, opacity: 1 }}
-          exit={{ width: 0, opacity: 0 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-          className="absolute md:relative z-40 h-[100dvh] md:h-full bg-surface border-r border-border/50 flex flex-col overflow-hidden flex-shrink-0"
-        >
+        <>
+          {/* Mobile Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          />
+          
+          <motion.aside
+            initial={{ width: 0, opacity: 0, x: -50 }}
+            animate={{ width: 300, opacity: 1, x: 0 }}
+            exit={{ width: 0, opacity: 0, x: -50 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+            className="fixed md:relative top-0 left-0 bottom-0 z-40 h-[100dvh] md:h-full bg-surface border-r border-border/50 flex flex-col overflow-hidden flex-shrink-0"
+          >
+            {/* Header / Close on mobile */}
+            <div className="md:hidden flex justify-end p-2 border-b border-border/30">
+              <button onClick={onClose} className="p-2 rounded-lg hover:bg-surface-hover text-text-muted">
+                <X size={20} />
+              </button>
+            </div>
           {/* New Chat Button */}
           <div className="p-3">
             <motion.button
@@ -164,7 +181,8 @@ export default function Sidebar({ isOpen, conversations, activeId, onSelect, onN
               Informational purposes only
             </p>
           </div>
-        </motion.aside>
+          </motion.aside>
+        </>
       )}
     </AnimatePresence>
   );
