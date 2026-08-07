@@ -11,7 +11,7 @@ interface ChatInputProps {
   onSubmit: (e: React.FormEvent) => void;
 }
 
-export default function ChatInput({ input, isLoading, onInputChange, onSubmit }: ChatInputProps) {
+export default function ChatInput({ input = '', isLoading, onInputChange, onSubmit }: ChatInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Auto-resize textarea

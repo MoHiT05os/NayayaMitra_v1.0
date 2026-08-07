@@ -19,7 +19,13 @@ export default function Home() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mounted, setMounted] = useState(false);
-  const savingRef = useRef(false);
+  const [inputValue, setInputValue] = useState('');
+  const activeIdRef = useRef<string | null>(null);
+
+  // Keep ref in sync
+  useEffect(() => {
+    activeIdRef.current = activeId;
+  }, [activeId]);
 
   // Load conversations from localStorage on mount
   useEffect(() => {
@@ -37,97 +43,109 @@ export default function Home() {
   // Vercel AI SDK useChat hook
   const {
     messages,
-    input,
-    handleInputChange,
-    handleSubmit: aiHandleSubmit,
     isLoading,
     setMessages,
+    append,
   } = useChat({
     api: '/api/chat',
     initialMessages: [],
-    onFinish: () => {
-      // Trigger save after response completes
-      savingRef.current = true;
-    },
-  });
-
-  // Load messages when switching conversations
-  useEffect(() => {
-    if (activeConversation && mounted) {
-      setMessages(
-        activeConversation.messages.map((m) => ({
-          id: m.id,
-          role: m.role,
-          content: m.content,
-        }))
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId, mounted]);
-
-  // Save messages when a response finishes
-  useEffect(() => {
-    if (savingRef.current && activeId && messages.length > 0) {
-      savingRef.current = false;
+    onFinish: (message) => {
+      // Save conversation after response completes
+      const currentActiveId = activeIdRef.current;
+      if (!currentActiveId) return;
+      
       setConversations((prev) => {
         const updated = prev.map((c) => {
-          if (c.id !== activeId) return c;
-          const title =
-            c.title === 'New Chat' && messages.length > 0
-              ? generateTitle(messages[0].content)
-              : c.title;
+          if (c.id !== currentActiveId) return c;
           return {
             ...c,
-            title,
-            messages: messages.map((m) => ({
-              id: m.id,
-              role: m.role as 'user' | 'assistant',
-              content: m.content,
-            })),
             updatedAt: Date.now(),
           };
         });
         saveConversations(updated);
         return updated;
       });
-    }
-  }, [messages, activeId]);
+    },
+    onError: (error) => {
+      console.error('Chat error:', error);
+    },
+  });
 
-  // Handle sending a message — create conversation if needed
+  // Save messages to active conversation whenever they change
+  useEffect(() => {
+    if (!activeId || messages.length === 0 || !mounted) return;
+
+    setConversations((prev) => {
+      const updated = prev.map((c) => {
+        if (c.id !== activeId) return c;
+        const title =
+          c.title === 'New Chat' && messages.length > 0
+            ? generateTitle(messages[0].content)
+            : c.title;
+        return {
+          ...c,
+          title,
+          messages: messages.map((m) => ({
+            id: m.id,
+            role: m.role as 'user' | 'assistant',
+            content: m.content,
+          })),
+          updatedAt: Date.now(),
+        };
+      });
+      saveConversations(updated);
+      return updated;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages.length, activeId, mounted]);
+
+  // Ensure a conversation exists before sending
+  const ensureConversation = useCallback((): string => {
+    if (activeId) return activeId;
+
+    const newId = generateId();
+    const newConv: Conversation = {
+      id: newId,
+      title: 'New Chat',
+      messages: [],
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    setConversations((prev) => {
+      const updated = [newConv, ...prev];
+      saveConversations(updated);
+      return updated;
+    });
+    setActiveId(newId);
+    return newId;
+  }, [activeId]);
+
+  // Handle Input Change manually for rock-solid UI
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setInputValue(e.target.value);
+  }, []);
+
+  // Handle sending a message
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
-      if (!input.trim()) return;
-
-      if (!activeId) {
-        // Create a new conversation
-        const newId = generateId();
-        const newConv: Conversation = {
-          id: newId,
-          title: 'New Chat',
-          messages: [],
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-        };
-        setConversations((prev) => {
-          const updated = [newConv, ...prev];
-          saveConversations(updated);
-          return updated;
-        });
-        setActiveId(newId);
-      }
-
-      // Let useChat handle the actual API call
-      aiHandleSubmit(e);
-      savingRef.current = true;
+      if (!inputValue.trim() || isLoading) return;
+      
+      const currentInput = inputValue.trim();
+      setInputValue(''); // Clear input instantly
+      ensureConversation();
+      
+      append({
+        role: 'user',
+        content: currentInput,
+      });
     },
-    [input, activeId, aiHandleSubmit]
+    [inputValue, isLoading, ensureConversation, append]
   );
 
   // Handle selecting a suggested prompt
   const handleSelectPrompt = useCallback(
     (prompt: string) => {
-      // Create new conversation
       const newId = generateId();
       const newConv: Conversation = {
         id: newId,
@@ -144,85 +162,41 @@ export default function Home() {
       setActiveId(newId);
       setMessages([]);
 
-      // Slight delay to allow state to settle, then send
+      // Use append to programmatically send the message
       setTimeout(() => {
-        const fakeEvent = { preventDefault: () => {} } as React.FormEvent;
-        // Programmatically set input and submit
-        const textarea = document.querySelector('textarea');
-        if (textarea) {
-          const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
-            window.HTMLTextAreaElement.prototype,
-            'value'
-          )?.set;
-          nativeInputValueSetter?.call(textarea, prompt);
-          textarea.dispatchEvent(new Event('input', { bubbles: true }));
-
-          // Submit after input is set
-          setTimeout(() => {
-            const form = textarea.closest('form');
-            if (form) {
-              form.requestSubmit();
-            }
-          }, 50);
-        }
+        append({
+          role: 'user',
+          content: prompt,
+        });
       }, 100);
     },
-    [setMessages]
+    [setMessages, append]
   );
 
   // New chat
   const handleNewChat = useCallback(() => {
-    // Save current conversation's messages
-    if (activeId && messages.length > 0) {
-      setConversations((prev) => {
-        const updated = prev.map((c) =>
-          c.id === activeId
-            ? {
-                ...c,
-                messages: messages.map((m) => ({
-                  id: m.id,
-                  role: m.role as 'user' | 'assistant',
-                  content: m.content,
-                })),
-                updatedAt: Date.now(),
-              }
-            : c
-        );
-        saveConversations(updated);
-        return updated;
-      });
-    }
     setActiveId(null);
     setMessages([]);
-  }, [activeId, messages, setMessages]);
+  }, [setMessages]);
 
   // Switch conversation
   const handleSelectConversation = useCallback(
     (id: string) => {
       if (id === activeId) return;
-      // Save current
-      if (activeId && messages.length > 0) {
-        setConversations((prev) => {
-          const updated = prev.map((c) =>
-            c.id === activeId
-              ? {
-                  ...c,
-                  messages: messages.map((m) => ({
-                    id: m.id,
-                    role: m.role as 'user' | 'assistant',
-                    content: m.content,
-                  })),
-                  updatedAt: Date.now(),
-                }
-              : c
-          );
-          saveConversations(updated);
-          return updated;
-        });
-      }
       setActiveId(id);
+      
+      const conv = conversations.find(c => c.id === id);
+      if (conv) {
+        setMessages(
+          conv.messages.map((m) => ({
+            id: m.id,
+            role: m.role,
+            content: m.content,
+          }))
+        );
+      }
     },
-    [activeId, messages]
+    [activeId, conversations, setMessages]
   );
 
   // Delete conversation
@@ -290,7 +264,7 @@ export default function Home() {
         />
 
         <ChatInput
-          input={input}
+          input={inputValue}
           isLoading={isLoading}
           onInputChange={handleInputChange}
           onSubmit={handleSubmit}
