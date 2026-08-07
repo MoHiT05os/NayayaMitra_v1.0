@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --background: #0F0D1A;
+  --surface: #1A1625;
+  --surface-hover: #252038;
+  --primary: #7C3AED;
+  --accent: #D4AF37;
+  --text-primary: #F8FAFC;
+  --text-muted: #94A3B8;
+  --border: #2D2640;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2D2640;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3D3650;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(26, 22, 37, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(45, 38, 64, 0.5);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #D4AF37 0%, #F5E6A3 50%, #D4AF37 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Purple gradient for buttons */
+.gradient-purple {
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+}
+
+/* Subtle animated background gradient */
+.animated-bg {
+  background: radial-gradient(ellipse at 20% 50%, rgba(124, 58, 237, 0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 80%, rgba(124, 58, 237, 0.05) 0%, transparent 50%);
+}
+
+/* Chat message markdown styling */
+.prose-chat {
+  line-height: 1.7;
+  font-size: 0.938rem;
+}
+.prose-chat h1, .prose-chat h2, .prose-chat h3 {
+  font-family: 'EB Garamond', serif;
+  color: #F8FAFC;
+  margin-top: 1.25em;
+  margin-bottom: 0.5em;
+}
+.prose-chat h1 { font-size: 1.5rem; }
+.prose-chat h2 { font-size: 1.25rem; }
+.prose-chat h3 { font-size: 1.125rem; }
+.prose-chat p {
+  margin-bottom: 0.75em;
+}
+.prose-chat ul, .prose-chat ol {
+  margin-left: 1.25em;
+  margin-bottom: 0.75em;
+}
+.prose-chat li {
+  margin-bottom: 0.25em;
+}
+.prose-chat strong {
+  color: #A78BFA;
+  font-weight: 600;
+}
+.prose-chat em {
+  color: #CBD5E1;
+}
+.prose-chat code {
+  background: rgba(124, 58, 237, 0.15);
+  color: #A78BFA;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.875em;
+}
+.prose-chat pre {
+  background: #0F0D1A;
+  border: 1px solid #2D2640;
+  border-radius: 8px;
+  padding: 1em;
+  margin-bottom: 0.75em;
+  overflow-x: auto;
+}
+.prose-chat pre code {
+  background: transparent;
+  padding: 0;
+  color: #CBD5E1;
+}
+.prose-chat blockquote {
+  border-left: 3px solid #D4AF37;
+  padding-left: 1em;
+  color: #CBD5E1;
+  font-style: italic;
+  margin-bottom: 0.75em;
+}
+.prose-chat hr {
+  border: 0;
+  border-top: 1px solid #2D2640;
+  margin: 1em 0;
+}
+.prose-chat a {
+  color: #A78BFA;
+  text-decoration: underline;
+}
+.prose-chat table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.75em;
+}
+.prose-chat th, .prose-chat td {
+  border: 1px solid #2D2640;
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+.prose-chat th {
+  background: rgba(124, 58, 237, 0.1);
+  font-weight: 600;
+}

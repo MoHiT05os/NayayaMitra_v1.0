@@ -1,4 +1,4 @@
-# Ignore typical Python artifacts
+# Python artifacts
 __pycache__/
 .env
 .env.local
@@ -6,3 +6,8 @@ __pycache__/
 data/
 venv/
 .streamlit/
+
+# Next.js
+node_modules/
+.next/
+out/
