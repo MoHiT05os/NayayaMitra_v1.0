@@ -17,7 +17,7 @@ import {
 export default function Home() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const activeIdRef = useRef<string | null>(null);
@@ -27,18 +27,20 @@ export default function Home() {
     activeIdRef.current = activeId;
   }, [activeId]);
 
-  // Load conversations from localStorage on mount
+  // Load conversations from localStorage on mount & set responsive sidebar state
   useEffect(() => {
     const stored = loadConversations();
     setConversations(stored);
     if (stored.length > 0) {
       setActiveId(stored[0].id);
+      activeIdRef.current = stored[0].id;
+    }
+    // Only open sidebar by default on desktop screens
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      setSidebarOpen(true);
     }
     setMounted(true);
   }, []);
-
-  // Get the active conversation
-  const activeConversation = conversations.find((c) => c.id === activeId);
 
   // Vercel AI SDK useChat hook
   const {
@@ -68,16 +70,25 @@ export default function Home() {
     },
     onError: (error) => {
       console.error('Chat error:', error);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: generateId(),
+          role: 'assistant',
+          content: '⚠️ I encountered an issue connecting to the AI service. Please check your OpenRouter API key or try again in a moment.',
+        },
+      ]);
     },
   });
 
   // Save messages to active conversation whenever they change
   useEffect(() => {
-    if (!activeId || messages.length === 0 || !mounted) return;
+    const curId = activeIdRef.current || activeId;
+    if (!curId || messages.length === 0 || !mounted) return;
 
     setConversations((prev) => {
       const updated = prev.map((c) => {
-        if (c.id !== activeId) return c;
+        if (c.id !== curId) return c;
         const title =
           c.title === 'New Chat' && messages.length > 0
             ? generateTitle(messages[0].content)
@@ -101,9 +112,10 @@ export default function Home() {
 
   // Ensure a conversation exists before sending
   const ensureConversation = useCallback((): string => {
-    if (activeId) return activeId;
+    if (activeIdRef.current) return activeIdRef.current;
 
     const newId = generateId();
+    activeIdRef.current = newId;
     const newConv: Conversation = {
       id: newId,
       title: 'New Chat',
@@ -118,7 +130,7 @@ export default function Home() {
     });
     setActiveId(newId);
     return newId;
-  }, [activeId]);
+  }, []);
 
   // Handle Input Change manually for rock-solid UI
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -147,6 +159,7 @@ export default function Home() {
   const handleSelectPrompt = useCallback(
     (prompt: string) => {
       const newId = generateId();
+      activeIdRef.current = newId;
       const newConv: Conversation = {
         id: newId,
         title: generateTitle(prompt),
@@ -162,13 +175,17 @@ export default function Home() {
       setActiveId(newId);
       setMessages([]);
 
-      // Use append to programmatically send the message
+      // Auto-close sidebar on mobile
+      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        setSidebarOpen(false);
+      }
+
       setTimeout(() => {
         append({
           role: 'user',
           content: prompt,
         });
-      }, 100);
+      }, 50);
     },
     [setMessages, append]
   );
@@ -176,14 +193,24 @@ export default function Home() {
   // New chat
   const handleNewChat = useCallback(() => {
     setActiveId(null);
+    activeIdRef.current = null;
     setMessages([]);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
   }, [setMessages]);
 
   // Switch conversation
   const handleSelectConversation = useCallback(
     (id: string) => {
-      if (id === activeId) return;
+      if (id === activeId) {
+        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+          setSidebarOpen(false);
+        }
+        return;
+      }
       setActiveId(id);
+      activeIdRef.current = id;
       
       const conv = conversations.find(c => c.id === id);
       if (conv) {
@@ -194,6 +221,9 @@ export default function Home() {
             content: m.content,
           }))
         );
+      }
+      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        setSidebarOpen(false);
       }
     },
     [activeId, conversations, setMessages]
@@ -209,6 +239,7 @@ export default function Home() {
       });
       if (activeId === id) {
         setActiveId(null);
+        activeIdRef.current = null;
         setMessages([]);
       }
     },
@@ -226,7 +257,7 @@ export default function Home() {
 
   if (!mounted) {
     return (
-      <div className="h-screen bg-background flex items-center justify-center">
+      <div className="h-[100dvh] bg-background flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -247,7 +278,7 @@ export default function Home() {
       />
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 h-[100dvh]">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         <Header
           sidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}

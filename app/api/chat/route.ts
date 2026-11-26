@@ -4,15 +4,35 @@ import { SYSTEM_PROMPT } from '@/lib/system-prompt';
 
 export const maxDuration = 60;
 
-// Configure OpenRouter via the OpenAI provider
+const apiKey = process.env.OPENROUTER_API_KEY;
+
 const openrouter = createOpenAI({
   baseURL: 'https://openrouter.ai/api/v1',
-  apiKey: process.env.OPENROUTER_API_KEY,
+  apiKey: apiKey || '',
 });
 
 export async function POST(req: Request) {
   try {
+    if (!apiKey) {
+      return new Response(
+        JSON.stringify({
+          error: 'OPENROUTER_API_KEY is not configured in Vercel environment variables. Please add it in project settings.',
+        }),
+        {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
     const { messages } = await req.json();
+
+    if (!messages || !Array.isArray(messages)) {
+      return new Response(JSON.stringify({ error: 'Invalid messages array' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
 
     const result = await streamText({
       model: openrouter('openrouter/free'),
