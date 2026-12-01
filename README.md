@@ -64,5 +64,9 @@ Then navigate to `http://localhost:8501` in your browser.
 - **Vector Database**: [ChromaDB](https://www.trychroma.com/)
 - **Embeddings**: [FastEmbed](https://qdrant.github.io/fastembed/)
 
+## 👥 Contributors
+- **Mohit Yadav** ([@MoHiT05os](https://github.com/MoHiT05os))
+- **Nysaa Sahni** ([@nysaasahni](https://github.com/nysaasahni))
+
 ## ⚖️ Disclaimer
 *NyayaMitra is an AI tool designed for informational and educational purposes only. It does not constitute professional legal advice. Always consult a qualified legal professional for advice on specific legal matters.*
